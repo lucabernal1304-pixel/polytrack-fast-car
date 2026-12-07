@@ -11,9 +11,10 @@ class FastCarMod extends PolyMod {
         });
 
         pmlInstance.registerSimWorkerMixin({
-            mixinType: MixinType.HEAD,
-            function: function () {
-                let timeScale = 0.5;
+            type: MixinType.INSERT,
+            token: '"use strict";',
+            func: function () {
+                const timeScale = 0.5;
 
                 const origPerfNow = performance.now.bind(performance);
                 let lastPerf = origPerfNow();
@@ -41,46 +42,6 @@ class FastCarMod extends PolyMod {
                 self.setTimeout = (fn, delay, ...args) => {
                     return origSetTimeout(fn, (delay || 0) / timeScale, ...args);
                 };
-
-                self.addEventListener("message", (e) => {
-                    if (e.data && e.data.fastCarTimeScale !== undefined) {
-                        timeScale = e.data.fastCarTimeScale;
-                    }
-                });
-            }
-        });
-    };
-
-    init = (pmlInstance) => {
-        let timeScale = 0.5;
-        const workers = new Set();
-        const OrigWorker = window.Worker;
-
-        window.Worker = function (...args) {
-            const w = new OrigWorker(...args);
-            workers.add(w);
-            setTimeout(() => w.postMessage({ fastCarTimeScale: timeScale }), 500);
-            return w;
-        };
-        window.Worker.prototype = OrigWorker.prototype;
-
-        const setTimeScale = (val) => {
-            timeScale = val;
-            console.log("[FastCarMod] Time Scale:", timeScale + "x");
-            for (const w of workers) {
-                try {
-                    w.postMessage({ fastCarTimeScale: timeScale });
-                } catch (err) {}
-            }
-        };
-
-        window.addEventListener("keydown", (e) => {
-            if (e.key === "[") {
-                setTimeScale(Math.max(0.1, +(timeScale - 0.1).toFixed(2)));
-            } else if (e.key === "]") {
-                setTimeScale(Math.min(2.0, +(timeScale + 0.1).toFixed(2)));
-            } else if (e.key === "\\") {
-                setTimeScale(timeScale === 1.0 ? 0.5 : 1.0);
             }
         });
     };
