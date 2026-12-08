@@ -4,46 +4,28 @@ console.log("[FastCarMod] File loaded!");
 
 class FastCarMod extends PolyMod {
     preInit = (pmlInstance) => {
+        console.log("[FastCarMod] preInit() registering WASM engine boost & checkpoint bypass...");
+
+        // 1. Your original engine force boost (vanilla = 4000 -> 10000)
         pmlInstance.registerPhysicsMixin({
             type: 0,
             offset: 194624,
-            value: 12000.0
+            value: 10000.0
         });
 
-        pmlInstance.registerSimWorkerMixin({
-            type: MixinType.INSERT,
-            token: '"use strict";',
-            func: function () {
-                const timeScale = 0.5;
-
-                const origPerfNow = performance.now.bind(performance);
-                let lastPerf = origPerfNow();
-                let virtPerf = lastPerf;
-                performance.now = () => {
-                    const now = origPerfNow();
-                    const dt = now - lastPerf;
-                    lastPerf = now;
-                    virtPerf += dt * timeScale;
-                    return virtPerf;
-                };
-
-                const origDateNow = Date.now.bind(Date);
-                let lastDate = origDateNow();
-                let virtDate = lastDate;
-                Date.now = () => {
-                    const now = origDateNow();
-                    const dt = now - lastDate;
-                    lastDate = now;
-                    virtDate += dt * timeScale;
-                    return Math.floor(virtDate);
-                };
-
-                const origSetTimeout = self.setTimeout.bind(self);
-                self.setTimeout = (fn, delay, ...args) => {
-                    return origSetTimeout(fn, (delay || 0) / timeScale, ...args);
-                };
+        // 2. Strip checkpoint detectors (detector.type === 0) from trackParts sent to the physics worker
+        const origPostMessage = Worker.prototype.postMessage;
+        Worker.prototype.postMessage = function (msg, ...rest) {
+            if (msg && msg.messageType === 0 && Array.isArray(msg.trackParts)) {
+                for (const part of msg.trackParts) {
+                    if (part.detector && part.detector.type === 0) {
+                        part.detector = null;
+                    }
+                }
+                console.log("[FastCarMod] Removed checkpoint detectors from physics init!");
             }
-        });
+            return origPostMessage.call(this, msg, ...rest);
+        };
     };
 }
 
