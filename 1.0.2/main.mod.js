@@ -10,9 +10,10 @@ class FastCarMod extends PolyMod {
         pmlInstance.registerPhysicsMixin({
             type: 0,
             offset: 194624,
-            value: 10000.0
+            value: 20000.0
         });
     };
 }
 
 export let polyMod = new FastCarMod();
+
