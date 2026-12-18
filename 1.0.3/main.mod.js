@@ -1,12 +1,22 @@
 console.log("[FastCarMod] File loaded!");
 
 class FastCarMod {
-    loaded = false;
-    isLoaded = false;
+    #loaded = false;
+
+    get isLoaded() {
+        return this.#loaded;
+    }
+
+    set loaded(state) {
+        this.#loaded = state;
+    }
+
+    get loaded() {
+        return this.#loaded;
+    }
 
     setLoaded = (loaded) => {
-        this.loaded = loaded;
-        this.isLoaded = loaded;
+        this.#loaded = loaded;
     };
 
     init = (pmlInstance) => {};
