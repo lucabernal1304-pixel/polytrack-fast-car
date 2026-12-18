@@ -1,6 +1,11 @@
 console.log("[FastCarMod] File loaded!");
 
 class FastCarMod {
+    init = (pmlInstance) => {};
+    postInit = () => {};
+    onGameLoad = () => {};
+    errorInit = () => {};
+
     preInit = (pmlInstance) => {
         console.log("[FastCarMod] preInit() registering WASM engine boost...");
 
