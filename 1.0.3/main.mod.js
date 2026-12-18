@@ -8,34 +8,34 @@ class FastCarMod {
         return this.#loaded;
     }
 
-    set loaded(state) {
-        this.#loaded = state;
-    }
-
     get loaded() {
         return this.#loaded;
     }
 
-    setLoaded = (loaded) => {
-        this.#loaded = loaded;
-    };
+    set loaded(state) {
+        this.#loaded = Boolean(state);
+    }
 
-    init = (pmlInstance) => {
-        console.log("[FastCarMod] init() ran");
-    };
+    setLoaded(state) {
+        this.#loaded = Boolean(state);
+    }
 
-    postInit = () => {};
-    onGameLoad = () => {};
-    errorInit = () => {};
-
-    preInit = (pmlInstance) => {
-        console.log("[FastCarMod] preInit() registering WASM engine boost...");
+    preInit(pmlInstance) {
+        console.log("[FastCarMod] preInit() running...");
         pmlInstance.registerPhysicsMixin({
             type: 0,
             offset: 194624,
             value: 20000.0
         });
-    };
+    }
+
+    init(pmlInstance) {
+        console.log("[FastCarMod] init() running...");
+    }
+
+    postInit() {}
+    onGameLoad() {}
+    errorInit() {}
 }
 
 export let polyMod = new FastCarMod();
