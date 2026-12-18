@@ -1,12 +1,10 @@
-import { PolyMod, MixinType } from "https://cdn.polymodloader.com/cb/PolyTrackMods/PolyModLoader/0.6.3/PolyTypes.js";
-
 console.log("[FastCarMod] File loaded!");
 
-class FastCarMod extends PolyMod {
+class FastCarMod {
     preInit = (pmlInstance) => {
         console.log("[FastCarMod] preInit() registering WASM engine boost...");
 
-        // Patch engine force (vanilla = 4000 -> 12000 for 3x engine power & higher top speed)
+        // Patch engine force (vanilla = 4000 -> 20000)
         pmlInstance.registerPhysicsMixin({
             type: 0,
             offset: 194624,
@@ -16,4 +14,3 @@ class FastCarMod extends PolyMod {
 }
 
 export let polyMod = new FastCarMod();
-
