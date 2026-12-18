@@ -1,6 +1,7 @@
 console.log("[FastCarMod] File loaded!");
 
 class FastCarMod {
+    modID = "fastcarmod";
     #loaded = false;
 
     get isLoaded() {
@@ -19,14 +20,16 @@ class FastCarMod {
         this.#loaded = loaded;
     };
 
-    init = (pmlInstance) => {};
+    init = (pmlInstance) => {
+        console.log("[FastCarMod] init() ran");
+    };
+
     postInit = () => {};
     onGameLoad = () => {};
     errorInit = () => {};
 
     preInit = (pmlInstance) => {
         console.log("[FastCarMod] preInit() registering WASM engine boost...");
-
         pmlInstance.registerPhysicsMixin({
             type: 0,
             offset: 194624,
